@@ -1,0 +1,23 @@
+# Render Blueprint: New -> Blueprint -> pick this repo. Secrets marked `sync: false` are asked for in the dashboard.
+services:
+  - type: web
+    name: dispatch
+    runtime: docker
+    plan: free            # "starter" keeps it awake 24/7 so morning preloads and scheduled quizzes always run
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY        # your Gemini key
+        sync: false
+      - key: MONGODB_URI           # MongoDB Atlas connection string (mongodb+srv://...)
+        sync: false
+      - key: SIGNUP_CODE           # invite code people need to create an account (keeps strangers off your quota)
+        sync: false
+      - key: MONGODB_DB
+        value: dispatch
+      - key: TZ_NAME
+        value: Asia/Kolkata
+      - key: BRIEFING_HOUR
+        value: "6"
+      - key: COOKIE_SECURE
+        value: "1"

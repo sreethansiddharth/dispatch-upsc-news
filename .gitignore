@@ -1,0 +1,10 @@
+.venv/
+data/
+.env
+__pycache__/
+frontend/node_modules/
+*.bak
+static/*.before-*
+fonts/
+static/toast.js
+*.pyc

@@ -1,0 +1,16 @@
+{
+  "name": "dispatch-toast",
+  "private": true,
+  "description": "Bundles react-hot-toast (with React) into static/toast.js for the plain-JS Dispatch page.",
+  "scripts": {
+    "build": "esbuild toast-entry.jsx --bundle --minify --format=iife --target=es2020 --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../static/toast.js"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hot-toast": "^2.6.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

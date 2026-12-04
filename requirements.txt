@@ -1,0 +1,9 @@
+google-genai
+pydantic
+fastapi
+uvicorn[standard]
+tzdata
+pymongo
+dnspython
+pypdf
+fpdf2

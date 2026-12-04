@@ -1,0 +1,109 @@
+/* ===== Dispatch · Quiz agent (uses the page's theme variables) ===== */
+.qbadge { display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 4px; margin-left:4px; border-radius:9px;
+          background:var(--a2); color:#fff; font-size:.62rem; letter-spacing:0; }
+.qz .qmodal { width:100%; max-width:920px; height:min(860px, 94vh); display:flex; flex-direction:column; background:var(--surface);
+              border:1px solid var(--ink); box-shadow:0 24px 70px rgba(0,0,0,.45); overflow:hidden; animation:rise .25s both; }
+.qhead { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-bottom:3px double var(--rule); }
+.qhead b { font:700 1.3rem var(--serif); }
+.qhead small { display:block; font-family:var(--mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); margin-top:2px; }
+.qbody { flex:1; overflow-y:auto; padding:0 20px 22px; }
+.qtabs { display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 -20px 18px; padding:8px 18px 0; position:sticky; top:0; background:var(--surface); z-index:2; }
+.qtabs button { font:inherit; font-family:var(--mono); font-weight:700; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; border:0;
+                background:none; color:var(--mute); padding:10px 13px; cursor:pointer; border-bottom:2px solid transparent; }
+.qtabs button.on { color:var(--ink); border-bottom-color:var(--a2); }
+
+/* form */
+.qrow { padding:12px 0; border-bottom:1px dashed var(--line); }
+.qrow > label, .qlab { display:block; font-family:var(--mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--mute); margin-bottom:8px; }
+.seg, .checks { display:flex; flex-wrap:wrap; gap:6px; }
+.seg button, .checks label { font:inherit; font-size:.86rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 12px;
+                             border-radius:2px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; user-select:none; }
+.seg button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.checks label.on { border-color:var(--a1); color:var(--a1); background:color-mix(in srgb, var(--a1) 9%, transparent); font-weight:600; }
+.checks input { accent-color:var(--a1); margin:0; }
+.qz input[type=number], .qz input[type=date] { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:8px 10px; width:110px; }
+.qz input[type=date] { width:auto; }
+.qz input:focus { outline:none; border-color:var(--ink); }
+.qhint { color:var(--mute); font-size:.82rem; margin-left:8px; }
+.qerr { color:var(--bad); font-size:.9rem; min-height:1.3em; margin-top:10px; }
+.qgo { margin-top:10px; font:inherit; font-family:var(--mono); font-weight:700; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--on);
+       background:var(--a1); border:0; border-radius:2px; padding:13px 20px; cursor:pointer; }
+.qgo:disabled { opacity:.55; cursor:default; }
+.qgo.ghost { background:transparent; color:var(--ink); border:1px solid var(--ink); }
+.qnote { color:var(--mute); font-size:.84rem; margin:12px 0 0; }
+
+/* lists */
+.qitem { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 2px; border-bottom:1px solid var(--line); }
+.qitem b { font:700 1.02rem var(--serif); } .qitem small { display:block; color:var(--mute); font-family:var(--mono); font-size:.68rem; letter-spacing:.04em; margin-top:3px; }
+.qact { display:flex; gap:6px; flex:none; }
+.qact button { font:inherit; font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; border:1px solid var(--ink);
+               background:transparent; color:var(--ink); padding:7px 10px; border-radius:2px; cursor:pointer; }
+.qact button.pri { background:var(--ink); color:var(--bg); }
+.qact button.del { border-color:var(--line); color:var(--mute); }
+.qpill { font-family:var(--mono); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; font-weight:700; padding:2px 6px; border-radius:2px; margin-right:6px; }
+.qpill.new { background:var(--a2); color:#fff; } .qpill.gen { border:1px solid var(--a1); color:var(--a1); } .qpill.fail { border:1px solid var(--bad); color:var(--bad); }
+.qpill.sch { border:1px solid var(--line); color:var(--mute); }
+.qempty { text-align:center; color:var(--mute); padding:50px 10px; font-family:var(--serif); }
+
+/* schedule */
+.qtable { width:100%; border-collapse:collapse; margin-top:4px; }
+.qtable th { text-align:left; font-family:var(--mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); padding:6px 8px; border-bottom:1px solid var(--rule); }
+.qtable td { padding:9px 8px; border-bottom:1px solid var(--line); font-size:.92rem; }
+.qtable td input[type=number] { width:80px; }
+.qtable small { color:var(--mute); font-family:var(--mono); font-size:.68rem; }
+
+/* progress */
+.qsteps { list-style:none; padding:0; margin:26px 0; display:grid; gap:12px; }
+.qsteps li { display:flex; align-items:center; gap:12px; color:var(--mute); font-size:.98rem; }
+.qsteps li i { width:26px; height:26px; flex:none; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:.78rem; }
+.qsteps li.done { color:var(--ink); } .qsteps li.done i { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.qsteps li.now { color:var(--ink); font-weight:600; } .qsteps li.now i { border-color:var(--a2); color:var(--a2); animation:pulse 1s infinite alternate; }
+.qbig { font:700 1.6rem/1.2 var(--serif); margin:22px 0 6px; }
+
+/* runner */
+.qbar { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--surface); z-index:2; }
+.qbar .t { flex:1; font:700 1rem var(--serif); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.qtimer { font-family:var(--mono); font-weight:700; font-size:1.05rem; letter-spacing:.04em; padding:5px 10px; border:1px solid var(--ink); border-radius:2px; }
+.qtimer.low { color:#fff; background:var(--a2); border-color:var(--a2); animation:pulse .8s infinite alternate; }
+.qgrid { display:grid; grid-template-columns:200px minmax(0,1fr); gap:22px; padding-top:16px; }
+@media (max-width:720px) { .qgrid { grid-template-columns:1fr; } }
+.qpal { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; align-content:start; }
+.qpal button { font:inherit; font-family:var(--mono); font-size:.78rem; font-weight:700; aspect-ratio:1; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:2px; cursor:pointer; position:relative; }
+.qpal button.ans { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.qpal button.cur { outline:2px solid var(--a1); outline-offset:1px; }
+.qpal button.mk::after { content:""; position:absolute; top:2px; right:2px; width:6px; height:6px; border-radius:50%; background:var(--a2); }
+.qlegend { grid-column:1/-1; font-size:.72rem; color:var(--mute); margin-top:8px; line-height:1.7; }
+.qcard .qmeta { font-family:var(--mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+.qstem { font:600 1.18rem/1.45 var(--serif); margin:10px 0; }
+ol.qst { margin:6px 0 8px; padding-left:22px; } ol.qst li { margin:5px 0; }
+.qtail { font-weight:600; margin:8px 0 12px; }
+.qopts { display:grid; gap:8px; margin:10px 0 18px; }
+.qopt { display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border:1px solid var(--line); border-radius:2px; cursor:pointer; background:var(--bg); }
+.qopt:hover { border-color:var(--ink); }
+.qopt.sel { border-color:var(--a1); background:color-mix(in srgb, var(--a1) 10%, transparent); }
+.qopt b { font-family:var(--mono); flex:none; }
+.qnav { display:flex; flex-wrap:wrap; gap:8px; }
+.qnav button { font:inherit; font-family:var(--mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; border:1px solid var(--ink); background:transparent; color:var(--ink); padding:9px 12px; border-radius:2px; cursor:pointer; }
+.qnav button.pri { background:var(--ink); color:var(--bg); }
+.qnav button:disabled { opacity:.4; cursor:default; }
+
+/* results */
+.qscore { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 26px; padding:20px 0 14px; border-bottom:3px double var(--rule); }
+.qscore big { font:700 3rem/1 var(--serif); }
+.qscore span { font-family:var(--mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+.qscore span b { color:var(--ink); font-size:.95rem; }
+.qbars { display:grid; gap:8px; padding:14px 0; border-bottom:1px solid var(--line); }
+.qbars div { display:grid; grid-template-columns:200px 1fr 54px; gap:10px; align-items:center; font-size:.86rem; }
+.qbars i { display:block; height:8px; background:var(--surface2); border:1px solid var(--line); position:relative; }
+.qbars i::after { content:""; position:absolute; inset:0; width:var(--w); background:var(--a1); }
+.qrev { padding:6px 0; }
+.qrq { padding:16px 0; border-bottom:1px solid var(--line); }
+.qrq .qopt { cursor:default; }
+.qopt.right { border-color:#1c8a4b; background:color-mix(in srgb, #1c8a4b 12%, transparent); }
+.qopt.wrong { border-color:var(--bad); background:color-mix(in srgb, var(--bad) 10%, transparent); }
+.qmark { font-family:var(--mono); font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:2px 7px; border-radius:2px; margin-left:8px; }
+.qmark.ok { background:#1c8a4b; color:#fff; } .qmark.no { background:var(--bad); color:#fff; } .qmark.na { border:1px solid var(--line); color:var(--mute); }
+.qwhy { background:var(--surface2); border-left:3px solid var(--a2); padding:10px 12px; font-size:.92rem; margin:8px 0; }
+.qsrc { font-size:.82rem; color:var(--mute); margin:6px 0 0; padding-left:18px; }
+.qsrc a { color:var(--a1); }
+.qwarn { background:var(--warnbg); color:var(--warn); padding:9px 12px; font-size:.88rem; margin:12px 0; border-left:4px solid currentColor; }

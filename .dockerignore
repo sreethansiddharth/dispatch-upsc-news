@@ -1,0 +1,11 @@
+.env
+.git
+.venv
+__pycache__
+data
+fonts
+frontend/node_modules
+static/toast.js
+*.bak
+static/*.before-*
+README.md

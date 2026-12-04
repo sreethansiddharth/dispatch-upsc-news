@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f6">
+<title>Sign in · Dispatch</title>
+<style>
+  :root { --bg:#faf9f6; --surface:#fff; --surface2:#f2f0e9; --ink:#121212; --mute:#6a665c; --line:#d9d4c7; --a1:#1b4de0; --a2:#c8102e; --on:#fff;
+          --bad:#b42318; --badbg:#fdecea; --warn:#8a4b00; --warnbg:#fff3dc; --shadow:0 1px 0 rgba(0,0,0,.04), 0 18px 44px rgba(0,0,0,.12);
+          --serif:Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+          --mono:ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#121210; --surface:#1a1915; --surface2:#23221d; --ink:#eeeadf; --mute:#9b968a; --line:#36342c; --a1:#86a2ff; --a2:#ff6f80; --on:#0d0d0b;
+    --bad:#ff8a80; --badbg:#2d1614; --warn:#f6b04c; --warnbg:#2b2210; --shadow:0 1px 0 rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.55); color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#121210; --surface:#1a1915; --surface2:#23221d; --ink:#eeeadf; --mute:#9b968a; --line:#36342c; --a1:#86a2ff; --a2:#ff6f80; --on:#0d0d0b;
+    --bad:#ff8a80; --badbg:#2d1614; --warn:#f6b04c; --warnbg:#2b2210; --shadow:0 1px 0 rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.55); color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--ink); background:var(--bg);
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing:antialiased;
+         display:grid; grid-template-columns:1.05fr 1fr; }
+  @media (max-width:860px) { body { grid-template-columns:1fr; } .hero { display:none; } }
+  .hero { position:relative; overflow:hidden; padding:52px 56px; display:flex; flex-direction:column; justify-content:space-between;
+          background:var(--ink); color:var(--bg); }
+  .hero::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--bg) 8%, transparent) 31px 32px); pointer-events:none; }
+  .hero > * { position:relative; }
+  .logo { font:700 2.6rem/1 var(--serif); letter-spacing:-.025em; }
+  .logo i { font-style:normal; color:var(--a2); }
+  .kick { font-family:var(--mono); font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; opacity:.7; margin-bottom:10px; }
+  .hero h2 { font:700 clamp(2rem, 3.4vw, 3rem)/1.1 var(--serif); letter-spacing:-.02em; margin:0 0 16px; max-width:480px; }
+  .hero p { margin:0; opacity:.82; max-width:450px; font-size:1.05rem; font-family:var(--serif); }
+  .feats { list-style:none; padding:0; margin:30px 0 0; display:grid; gap:0; border-top:1px solid color-mix(in srgb, var(--bg) 30%, transparent); max-width:470px; }
+  .feats li { padding:12px 0; border-bottom:1px solid color-mix(in srgb, var(--bg) 18%, transparent); font-size:.95rem; display:flex; gap:12px; }
+  .feats b { font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; color:var(--a2); font-weight:700; padding-top:3px; flex:none; width:26px; }
+  .foot { font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; opacity:.6; }
+  .side { display:flex; align-items:center; justify-content:center; padding:28px; position:relative; }
+  .theme { position:absolute; top:18px; right:18px; font-size:1rem; border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:2px; padding:7px 10px; cursor:pointer; }
+  .card { width:100%; max-width:420px; background:var(--surface); border:1px solid var(--ink); padding:30px; box-shadow:8px 8px 0 color-mix(in srgb, var(--ink) 14%, transparent); animation:rise .4s both; }
+  @keyframes rise { from { opacity:0; transform:translateY(10px); } }
+  .mlogo { display:none; font:700 2rem/1 var(--serif); letter-spacing:-.02em; margin-bottom:16px; } .mlogo i { font-style:normal; color:var(--a2); }
+  @media (max-width:860px) { .mlogo { display:block; } }
+  h1 { font:700 1.8rem/1.15 var(--serif); letter-spacing:-.015em; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 20px; font-size:.95rem; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); margin-bottom:18px; }
+  .tabs button { font:inherit; font-family:var(--mono); font-weight:700; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; border:0; border-bottom:2px solid transparent; background:none; color:var(--mute); padding:11px 8px; cursor:pointer; margin-bottom:-1px; }
+  .tabs button.on { color:var(--ink); border-bottom-color:var(--a2); }
+  label { display:block; font-family:var(--mono); font-size:.66rem; font-weight:700; color:var(--mute); text-transform:uppercase; letter-spacing:.14em; margin:14px 0 5px; }
+  .field { position:relative; }
+  input { width:100%; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:12px 13px; outline:none; transition:.15s; }
+  input:focus { border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--a1) 20%, transparent); }
+  .eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--a1); cursor:pointer; font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; padding:6px 8px; }
+  .meter { height:3px; background:var(--line); margin:8px 0 0; overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:var(--a2); transition:.25s; }
+  .hint { font-size:.8rem; color:var(--mute); margin:6px 0 0; min-height:1.2em; }
+  .go { width:100%; margin-top:22px; font:inherit; font-family:var(--mono); font-weight:700; font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on); border:0; border-radius:2px; padding:14px; cursor:pointer; background:var(--a1); transition:.15s; }
+  .go:hover { filter:brightness(1.08); } .go:disabled { opacity:.6; cursor:default; }
+  .msg { padding:10px 13px; border-radius:2px; font-size:.9rem; margin-bottom:14px; border-left:4px solid currentColor; }
+  .msg.bad { background:var(--badbg); color:var(--bad); } .msg.warn { background:var(--warnbg); color:var(--warn); }
+  .fine { text-align:center; color:var(--mute); font-size:.8rem; margin:18px 0 0; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<aside class="hero">
+  <div class="logo">Dispatch<i>.</i></div>
+  <div>
+    <div class="kick">Independent world news</div>
+    <h2>The world's news, for exactly where you are.</h2>
+    <p>Pick a topic and a place — country, state, city — and get summaries, new vocabulary and an AI agent that finds anything you ask for.</p>
+    <ul class="feats">
+      <li><b>01</b><span>Every country, state and city, filtered by category</span></li>
+      <li><b>02</b><span>New words explained with real example sentences</span></li>
+      <li><b>03</b><span>An agent that searches, relates stories and reshapes your page</span></li>
+      <li><b>04</b><span>Your activity, articles and chats saved for later</span></li>
+    </ul>
+  </div>
+  <div class="foot">Your account keeps your history private to you.</div>
+</aside>
+
+<main class="side">
+  <button class="theme" id="theme" aria-label="Toggle theme">🌙</button>
+  <div class="card">
+    <div class="mlogo">Dispatch<i>.</i></div>
+    <h1 id="h">Welcome back</h1>
+    <p class="sub" id="s">Sign in to see your news.</p>
+    <div class="tabs" id="tabs"><button class="on" data-m="login" type="button">Sign in</button><button data-m="signup" type="button">Create account</button></div>
+    <div id="notice"></div>
+    <form id="form" novalidate>
+      <div id="nameRow" hidden><label for="name">Name <span style="text-transform:none;font-weight:500">(optional)</span></label><input id="name" autocomplete="name" maxlength="60" placeholder="Your name"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <label for="pw">Password</label>
+      <div class="field"><input id="pw" type="password" autocomplete="current-password" required maxlength="128" placeholder="At least 8 characters"><button class="eye" id="eye" type="button">Show</button></div>
+      <div id="strength" hidden><div class="meter"><i id="bar"></i></div><div class="hint" id="hint"></div></div>
+      <div id="codeRow" hidden><label for="code">Invite code</label><input id="code" autocomplete="off" maxlength="100" placeholder="Ask the site owner"></div>
+      <button class="go" id="go" type="submit">Sign in</button>
+    </form>
+    <p class="fine" id="fine"></p>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const root = document.documentElement, sysDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+const paint = () => { $("#theme").textContent = isDark() ? "☀️" : "🌙"; document.querySelector('meta[name=theme-color]').content = isDark() ? "#121210" : "#faf9f6"; };
+if (localStorage.getItem("theme")) root.dataset.theme = localStorage.getItem("theme");
+$("#theme").onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; localStorage.setItem("theme", root.dataset.theme); paint(); };
+sysDark.addEventListener("change", paint); paint();
+
+let mode = "login", cfg = { signup: true, needs_code: false, database: true };
+const note = (t, kind = "bad") => { $("#notice").innerHTML = t ? `<div class="msg ${kind}"></div>` : ""; if (t) $("#notice .msg").textContent = t; };
+
+function setMode(m) {
+  mode = m; note("");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  const up = m === "signup";
+  $("#h").textContent = up ? "Create your account" : "Welcome back";
+  $("#s").textContent = up ? "It takes a few seconds." : "Sign in to see your news.";
+  $("#nameRow").hidden = !up; $("#strength").hidden = !up; $("#codeRow").hidden = !(up && cfg.needs_code);
+  $("#pw").autocomplete = up ? "new-password" : "current-password";
+  $("#go").textContent = up ? "Create account" : "Sign in";
+  $("#fine").innerHTML = up ? "Passwords are stored hashed, never in plain text." : "";
+}
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); };
+$("#eye").onclick = () => { const h = $("#pw").type === "password"; $("#pw").type = h ? "text" : "password"; $("#eye").textContent = h ? "Hide" : "Show"; };
+
+$("#pw").addEventListener("input", () => {
+  if (mode !== "signup") return;
+  const v = $("#pw").value;
+  let sc = 0; if (v.length >= 8) sc++; if (v.length >= 12) sc++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++; if (/\d/.test(v)) sc++; if (/[^\w\s]/.test(v)) sc++;
+  $("#bar").style.width = (v ? Math.max(sc, 1) * 20 : 0) + "%";
+  $("#hint").textContent = !v ? "" : v.length < 8 ? "Use at least 8 characters" : sc <= 2 ? "Okay — add numbers or symbols to strengthen it" : sc <= 3 ? "Good" : "Strong";
+});
+
+$("#form").onsubmit = async e => {
+  e.preventDefault(); note("");
+  const email = $("#email").value.trim(), password = $("#pw").value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return note("Enter a valid email address.");
+  if (!password) return note("Enter your password.");
+  if (mode === "signup" && password.length < 8) return note("Use a password of at least 8 characters.");
+  const btn = $("#go"), label = btn.textContent; btn.disabled = true; btn.textContent = "Please wait…";
+  try {
+    const r = await fetch("/api/auth/" + mode, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(mode === "signup" ? { email, password, name: $("#name").value, code: $("#code").value } : { email, password }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Check your details and try again.");
+    location.href = "/";
+  } catch (err) { note(err.message); btn.disabled = false; btn.textContent = label; }
+};
+
+(async () => {
+  try {
+    cfg = await (await fetch("/api/auth/config")).json();
+    if (!cfg.database) note("The database isn't reachable right now. Make sure MongoDB is running, then reload.", "warn");
+    if (!cfg.signup) { document.querySelector('#tabs button[data-m="signup"]').hidden = true; $("#tabs").style.gridTemplateColumns = "1fr"; }
+  } catch (e) { note("Can't reach the server.", "warn"); }
+  setMode("login");
+})();
+</script>
+</body>
+</html>

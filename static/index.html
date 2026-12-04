@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f6">
+<title>Dispatch · Your world news</title>
+<style>
+  /* ===== Dispatch - editorial newspaper theme ===== */
+  :root {
+    --bg:#faf9f6; --surface:#ffffff; --surface2:#f2f0e9; --ink:#121212; --mute:#6a665c; --line:#d9d4c7; --rule:#121212;
+    --a1:#1b4de0; --a2:#c8102e; --on:#ffffff;
+    --warn:#8a4b00; --warnbg:#fff3dc; --bad:#b42318; --badbg:#fdecea;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 14px 34px rgba(0,0,0,.10);
+    --grad:var(--a1);
+    --serif:Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  }
+  /* dark: follows the system unless the user picked a theme with the toggle */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#121210; --surface:#1a1915; --surface2:#23221d; --ink:#eeeadf; --mute:#9b968a; --line:#36342c; --rule:#eeeadf;
+      --a1:#86a2ff; --a2:#ff6f80; --on:#0d0d0b; --warn:#f6b04c; --warnbg:#2b2210; --bad:#ff8a80; --badbg:#2d1614;
+      --shadow:0 1px 0 rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.5); color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#121210; --surface:#1a1915; --surface2:#23221d; --ink:#eeeadf; --mute:#9b968a; --line:#36342c; --rule:#eeeadf;
+    --a1:#86a2ff; --a2:#ff6f80; --on:#0d0d0b; --warn:#f6b04c; --warnbg:#2b2210; --bad:#ff8a80; --badbg:#2d1614;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.5); color-scheme:dark;
+  }
+  :root[data-theme="light"] { color-scheme:light; }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.55 var(--sans); -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 24px; }
+  a { color:inherit; }
+  [hidden] { display:none !important; }
+  .mono, .kick, .by, .util, .rail-h, .desks-h span, .head small, .combo label, .loc-head b, .wm, footer { font-family:var(--mono); }
+
+  /* ----- utility strip ----- */
+  .util { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--line);
+          font-size:.7rem; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  .util .u-left { display:flex; gap:10px; flex-wrap:wrap; align-items:center; min-width:0; }
+  .util .u-left b { color:var(--ink); font-weight:700; }
+  .tools { display:flex; align-items:center; gap:8px; }
+  .btn { font:inherit; font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; border:1px solid var(--ink);
+         background:transparent; color:var(--ink); padding:7px 11px; border-radius:2px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; transition:.15s; }
+  .btn:hover { background:var(--ink); color:var(--bg); }
+  .btn:disabled { opacity:.45; cursor:default; background:transparent; color:var(--ink); }
+  .iconbtn { padding:6px 9px; font-size:.95rem; line-height:1; text-transform:none; }
+  .search { position:relative; }
+  .search input { font:inherit; font-family:var(--sans); font-size:.82rem; letter-spacing:0; text-transform:none; width:190px; color:var(--ink); background:var(--surface);
+                  border:1px solid var(--line); border-radius:2px; padding:7px 26px 7px 10px; outline:none; transition:.15s; }
+  .search input:focus { border-color:var(--ink); width:260px; }
+  .search button { position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--mute); cursor:pointer; font-size:1rem; padding:2px 5px; }
+
+  /* ----- masthead ----- */
+  .mast { text-align:center; padding:22px 0 14px; }
+  .mast-kicker { font-family:var(--mono); font-size:.66rem; letter-spacing:.24em; text-transform:uppercase; color:var(--mute); margin-bottom:6px; }
+  .mast-title { display:inline-block; font:700 clamp(2.6rem, 7vw, 4.4rem)/1 var(--serif); letter-spacing:-.025em; color:var(--ink); text-decoration:none; }
+  .mast-title i { font-style:normal; color:var(--a2); }
+
+  /* ----- section nav (categories) ----- */
+  .navbar { position:sticky; top:0; z-index:30; background:var(--bg); border-top:1px solid var(--rule); border-bottom:1px solid var(--line); }
+  .cats { display:flex; justify-content:center; gap:2px; overflow-x:auto; scrollbar-width:none; }
+  .cats::-webkit-scrollbar { display:none; }
+  .chip { flex:none; font:inherit; font-size:.8rem; font-weight:600; letter-spacing:.02em; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--mute);
+          padding:13px 15px 11px; cursor:pointer; transition:.12s; white-space:nowrap; }
+  .chip:hover { color:var(--ink); }
+  .chip.on { color:var(--ink); border-bottom-color:var(--a2); }
+  @media (max-width:900px) { .cats { justify-content:flex-start; } }
+
+  /* ----- edition (location) desk ----- */
+  .loc { padding:14px 0 16px; border-bottom:1px solid var(--line); }
+  .loc-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; gap:10px; flex-wrap:wrap; }
+  .loc-head b { font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); font-weight:600; }
+  .linkbtn { background:none; border:0; color:var(--a1); font:inherit; font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; font-weight:700; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:3px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:760px) { .grid3 { grid-template-columns:1fr; gap:10px; } }
+  .combo { position:relative; }
+  .combo label { display:block; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--mute); margin:0 0 4px; }
+  .combo .box { position:relative; }
+  .combo input { width:100%; font:inherit; font-size:.92rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:2px; padding:9px 30px 9px 11px; outline:none; transition:.15s; }
+  .combo input:focus { border-color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--a1) 18%, transparent); }
+  .combo input:disabled { opacity:.5; cursor:not-allowed; background:var(--surface2); }
+  .combo .caret { position:absolute; right:11px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--mute); font-size:.6rem; }
+  .combo ul { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 4px); max-height:280px; overflow:auto; margin:0; padding:4px; list-style:none;
+              background:var(--surface); border:1px solid var(--ink); border-radius:2px; box-shadow:var(--shadow); }
+  .combo li { padding:8px 10px; border-radius:2px; cursor:pointer; font-size:.92rem; }
+  .combo li.act, .combo li:hover { background:var(--surface2); }
+  .combo li.sel { font-weight:700; color:var(--a1); }
+  .combo li.empty { color:var(--mute); cursor:default; } .combo li.empty:hover { background:none; }
+
+  /* ----- section title ----- */
+  .head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin:28px 0 20px; padding-bottom:12px; border-bottom:3px double var(--rule); flex-wrap:wrap; }
+  h1 { margin:0; font:700 clamp(1.9rem, 4vw, 2.7rem)/1.08 var(--serif); letter-spacing:-.02em; }
+  h1 small { display:block; font-size:.7rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); margin-top:8px; }
+  .banner { padding:10px 14px; font-size:.88rem; margin-bottom:16px; border:1px solid transparent; border-left-width:4px; border-radius:2px; }
+  .banner.warn { background:var(--warnbg); color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
+  .banner.bad { background:var(--badbg); color:var(--bad); border-color:color-mix(in srgb, var(--bad) 40%, transparent); }
+  .banner.info { background:var(--surface); color:var(--mute); border-color:var(--line); }
+
+  /* ----- front page ----- */
+  .cards { padding-bottom:30px; }
+  .front { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:0 34px; align-items:start; }
+  .rail { border-left:1px solid var(--line); padding-left:30px; position:sticky; top:62px; }
+  @media (max-width:980px) { .front { grid-template-columns:1fr; } .rail { border-left:0; padding-left:0; position:static; margin-top:30px; border-top:1px solid var(--rule); padding-top:6px; } }
+
+  .kick { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:.66rem; letter-spacing:.13em; text-transform:uppercase; color:var(--mute); font-weight:600; }
+  .kick .sep { opacity:.5; }
+  .tag { font-weight:700; letter-spacing:.12em; padding:3px 7px; border-radius:1px; color:#fff; background:var(--a2); }
+  .tag.soft { background:transparent; color:var(--a1); border:1px solid var(--a1); padding:2px 6px; }
+
+  article.lead { padding-bottom:22px; animation:rise .45s both; }
+  article.lead h2 { margin:10px 0 12px; font:700 clamp(1.8rem, 3.6vw, 2.75rem)/1.1 var(--serif); letter-spacing:-.02em; }
+  article h2 a { text-decoration:none; color:inherit; background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat; transition:background-size .25s; }
+  article h2 a:hover { background-size:100% 1px; }
+  .sum { margin:0 0 10px; color:color-mix(in srgb, var(--ink) 90%, var(--mute)); }
+  article.lead .sum { font:400 1.12rem/1.6 var(--serif); }
+  ul.pts { margin:8px 0 6px; padding-left:20px; color:var(--mute); font-size:.92rem; }
+  ul.pts li { margin:3px 0; }
+  .by { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  .read { color:var(--a1); font-weight:700; text-decoration:none; } .read:hover { text-decoration:underline; text-underline-offset:3px; }
+
+  .subs { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; border-top:1px solid var(--rule); padding-top:20px; }
+  @media (max-width:640px) { .subs { grid-template-columns:1fr; } }
+  article.sub { padding-bottom:20px; animation:rise .45s both; }
+  article.sub:nth-child(odd) { border-right:1px solid var(--line); padding-right:24px; }
+  .subs article.sub:nth-child(n+3) { border-top:1px solid var(--line); padding-top:18px; }
+  @media (max-width:640px) { article.sub:nth-child(odd) { border-right:0; padding-right:0; } .subs article.sub + article.sub { border-top:1px solid var(--line); padding-top:18px; } }
+  article.sub h2 { margin:9px 0 8px; font:700 1.4rem/1.2 var(--serif); letter-spacing:-.01em; }
+
+  /* ----- sidebar: newswire + word desk ----- */
+  .rail-h { margin:0 0 4px; padding:2px 0 8px; border-bottom:1px solid var(--rule); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; font-weight:700; display:flex; justify-content:space-between; }
+  .rail-h span { color:var(--a2); }
+  .w { display:block; padding:11px 0; border-bottom:1px solid var(--line); text-decoration:none; }
+  .w:hover .wt { color:var(--a1); }
+  .wm { display:flex; justify-content:space-between; gap:8px; font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  .wt { font:600 .98rem/1.3 var(--serif); margin-top:3px; }
+  .wordesk { margin-top:26px; background:var(--surface2); border:1px solid var(--line); padding:14px 16px 6px; }
+  .wordesk .rail-h { border-bottom-color:var(--line); }
+  .wd { padding:10px 0; border-bottom:1px dashed var(--line); } .wd:last-child { border-bottom:0; }
+  .wd b { font:700 1.05rem var(--serif); } .wd i { font-family:var(--mono); font-size:.68rem; color:var(--a1); margin-left:6px; font-style:normal; letter-spacing:.06em; }
+  .wd div { font-size:.88rem; margin-top:2px; } .wd em { display:block; color:var(--mute); font-size:.82rem; margin-top:3px; }
+
+  /* ----- across the desks ----- */
+  .desks-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:14px 0 18px; padding-top:14px; border-top:3px double var(--rule); }
+  .desks-h h2 { margin:0; font:700 1.5rem var(--serif); letter-spacing:-.01em; }
+  .desks-h span { font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+  .desks { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+  @media (max-width:1100px) { .desks { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:620px) { .desks { grid-template-columns:1fr; } }
+  article.desk { padding:4px 20px 22px; border-left:1px solid var(--line); animation:rise .45s both; }
+  article.desk:nth-child(4n+1) { border-left:0; padding-left:0; }
+  @media (max-width:1100px) { article.desk:nth-child(4n+1) { border-left:1px solid var(--line); padding-left:20px; } article.desk:nth-child(2n+1) { border-left:0; padding-left:0; } }
+  @media (max-width:620px) { article.desk { border-left:0 !important; padding-left:0 !important; border-bottom:1px solid var(--line); } }
+  article.desk h2 { margin:8px 0 8px; font:700 1.12rem/1.25 var(--serif); }
+  article.desk .sum { font-size:.92rem; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+
+  /* details / vocabulary */
+  details { border-top:1px dashed var(--line); padding-top:9px; margin-top:10px; }
+  summary { cursor:pointer; font-family:var(--mono); font-weight:700; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; list-style:none; display:flex; align-items:center; gap:7px; color:var(--a1); }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"+"; display:inline-grid; place-items:center; width:15px; height:15px; border:1px solid var(--a1); line-height:1; font-size:.8rem; }
+  details[open] summary::before { content:"–"; }
+  .word { margin:10px 0 0; padding:9px 11px; background:var(--surface2); border-left:3px solid var(--a2); }
+  .word b { font:700 1rem var(--serif); } .pos { color:var(--a1); font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; margin-left:6px; }
+  .word .mean { margin:2px 0 4px; font-size:.9rem; }
+  .word ul { margin:0; padding-left:18px; color:var(--mute); font-size:.85rem; }
+
+  /* loading + empty */
+  .shim { height:11px; background:linear-gradient(90deg,var(--surface2),var(--line),var(--surface2)); background-size:200% 100%; animation:sh 1.3s infinite linear; margin:8px 0; }
+  .shim.w80 { width:80%; } .shim.w60 { width:60%; } .shim.big { height:26px; } .shim.hero { height:34px; margin:14px 0; }
+  @keyframes sh { to { background-position:-200% 0; } }
+  .thinking { font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); display:flex; align-items:center; gap:7px; margin:6px 0; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--a2); animation:pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity:.25; transform:scale(.7); } }
+  .skel { min-height:150px; }
+  .empty { text-align:center; padding:70px 10px; color:var(--mute); font-family:var(--serif); font-size:1.1rem; }
+  .empty big { font-size:2.5rem; display:block; }
+
+  /* ----- account menu + history modal ----- */
+  .menu { position:relative; }
+  .avatar { width:32px; height:32px; border-radius:50%; border:0; cursor:pointer; color:var(--on); font:inherit; font-family:var(--serif); font-weight:700; background:var(--ink); color:var(--bg); }
+  .drop { position:absolute; right:0; top:calc(100% + 8px); min-width:230px; z-index:70; background:var(--surface); border:1px solid var(--ink); box-shadow:var(--shadow); padding:6px; text-transform:none; letter-spacing:0; font-family:var(--sans); }
+  .drop .who { padding:10px 12px; border-bottom:1px solid var(--line); margin-bottom:4px; display:flex; flex-direction:column; color:var(--ink); }
+  .drop .who b { font-family:var(--serif); font-size:1rem; } .drop .who span { color:var(--mute); font-size:.8rem; word-break:break-all; }
+  .drop button { width:100%; text-align:left; font:inherit; font-size:.9rem; border:0; background:none; color:var(--ink); padding:9px 12px; cursor:pointer; }
+  .drop button:hover { background:var(--surface2); }
+  .overlay { position:fixed; inset:0; z-index:80; background:rgba(8,8,6,.6); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .overlay[hidden] { display:none; }
+  .modal { width:100%; max-width:680px; max-height:min(720px, 90vh); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--ink); box-shadow:0 24px 70px rgba(0,0,0,.45); overflow:hidden; animation:rise .25s both; }
+  .mh { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:3px double var(--rule); font:700 1.2rem var(--serif); }
+  .x { background:none; border:0; color:var(--mute); font-size:1.05rem; cursor:pointer; padding:4px 8px; }
+  .mtabs { display:flex; gap:2px; padding:8px 14px 0; border-bottom:1px solid var(--line); }
+  .mtabs button { font:inherit; font-family:var(--mono); font-weight:700; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; border:0; background:none; color:var(--mute); padding:9px 12px; cursor:pointer; border-bottom:2px solid transparent; }
+  .mtabs button.on { color:var(--ink); border-bottom-color:var(--a2); }
+  .mbody { flex:1; overflow-y:auto; padding:6px 16px 14px; min-height:200px; }
+  .mfoot { padding:10px 18px; border-top:1px solid var(--line); color:var(--mute); font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; text-align:center; }
+  .row { display:flex; gap:12px; align-items:flex-start; padding:11px 2px; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row .ic { flex:none; width:32px; height:32px; display:grid; place-items:center; background:var(--surface2); border:1px solid var(--line); }
+  .row .tx { flex:1; min-width:0; } .row .tx b { font-weight:600; word-wrap:break-word; } .row .tx a { color:inherit; font:600 1rem var(--serif); text-decoration:none; } .row .tx a:hover { color:var(--a1); }
+  .row .tx small { display:block; color:var(--mute); font-family:var(--mono); font-size:.7rem; letter-spacing:.04em; margin-top:2px; }
+  .row .del { background:none; border:0; color:var(--mute); cursor:pointer; padding:4px 8px; } .row .del:hover { color:var(--bad); }
+  .row.click { cursor:pointer; } .row.click:hover { background:var(--surface2); }
+  .none { text-align:center; color:var(--mute); padding:50px 10px; font-family:var(--serif); }
+
+  /* ----- agent ----- */
+  .fab { position:fixed; right:22px; bottom:22px; z-index:50; border:1px solid var(--ink); cursor:pointer; color:var(--bg); font:inherit; font-family:var(--mono); font-weight:700; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+         padding:13px 18px; border-radius:2px; background:var(--ink); box-shadow:6px 6px 0 var(--a2); display:flex; align-items:center; gap:8px; transition:.15s; }
+  .fab:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--a2); }
+  .panel { position:fixed; right:22px; bottom:22px; z-index:60; width:430px; max-width:calc(100vw - 24px); height:min(680px, calc(100vh - 44px));
+           display:none; flex-direction:column; background:var(--surface); border:1px solid var(--ink); box-shadow:10px 10px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 24px 60px rgba(0,0,0,.35); overflow:hidden; animation:rise .25s both; }
+  .panel.open { display:flex; }
+  .ph { display:flex; align-items:center; justify-content:space-between; padding:13px 16px; background:var(--ink); color:var(--bg); }
+  .ph > div:first-child { min-width:0; } .ph > div:last-child { display:flex; flex:none; margin-left:10px; }
+  .ph b { font:700 1.1rem var(--serif); } .ph small { display:block; opacity:.75; font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
+  .ph button { background:transparent; border:1px solid color-mix(in srgb, var(--bg) 40%, transparent); color:var(--bg); padding:4px 9px; cursor:pointer; font-size:.9rem; margin-left:6px; border-radius:2px; }
+  .ph button:hover { background:var(--bg); color:var(--ink); }
+  .msgs { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:var(--bg); }
+  .m { max-width:92%; padding:10px 13px; font-size:.92rem; line-height:1.5; word-wrap:break-word; border-radius:2px; }
+  .m.u { align-self:flex-end; background:var(--ink); color:var(--bg); }
+  .m.a { align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--a2); }
+  .m.a a { color:var(--a1); font-weight:600; }
+  .m.a ul { margin:6px 0; padding-left:20px; } .m.a li { margin:4px 0; }
+  .m.a p { margin:0 0 6px; } .m.a p:last-child { margin:0; }
+  .m .act { margin-top:8px; font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--a1); font-weight:700; }
+  .typing { display:flex; gap:5px; padding:4px 2px; } .typing span { width:7px; height:7px; border-radius:50%; background:var(--mute); animation:pulse .8s infinite alternate; }
+  .typing span:nth-child(2) { animation-delay:.2s; } .typing span:nth-child(3) { animation-delay:.4s; }
+  .sugg { display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 10px; background:var(--bg); }
+  .sugg button { font:inherit; font-size:.78rem; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:6px 10px; cursor:pointer; border-radius:2px; }
+  .sugg button:hover { border-color:var(--ink); }
+  .pf { display:flex; gap:8px; padding:10px; border-top:1px solid var(--ink); background:var(--surface); }
+  .pf textarea { flex:1; resize:none; font:inherit; font-size:.92rem; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:9px 11px; outline:none; max-height:110px; }
+  .pf textarea:focus { border-color:var(--ink); }
+  .pf button { border:0; border-radius:2px; padding:0 16px; background:var(--a1); color:var(--on); font-family:var(--mono); font-weight:700; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+  .pf button:disabled { opacity:.5; }
+
+  /* UPSC desk, syllabus filter and tags */
+  .deskbar, .gsbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:12px 0 0; }
+  .gsbar { padding:0 0 14px; margin-top:-8px; }
+  .gl { font-family:var(--mono); font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); font-weight:700; margin-right:4px; }
+  .dk, .gs { font:inherit; font-family:var(--mono); font-size:.7rem; letter-spacing:.06em; font-weight:700; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:6px 11px; border-radius:2px; cursor:pointer; transition:.12s; }
+  .dk:hover, .gs:hover { border-color:var(--ink); }
+  .dk.on, .gs.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .gs i { font-style:normal; opacity:.6; margin-left:3px; }
+  .loc.off { opacity:.45; pointer-events:none; filter:grayscale(1); }
+  .tagrow { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 4px; }
+  .tg { font-family:var(--mono); font-size:.62rem; letter-spacing:.06em; font-weight:700; padding:3px 7px; border-radius:2px; background:color-mix(in srgb, var(--a1) 13%, transparent); color:var(--a1); }
+  .tg.soft { background:transparent; border:1px solid var(--line); color:var(--mute); font-weight:600; }
+  .tag.ok { background:color-mix(in srgb, #1c8a4b 16%, transparent); color:#1c8a4b; }
+  :root[data-theme="dark"] .tag.ok { color:#5fd08a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.ok { color:#5fd08a; } }
+  .rel { font-family:var(--mono); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; font-weight:700; padding:2px 6px; border-radius:2px; }
+  .rel.high { background:var(--a2); color:#fff; } .rel.medium { border:1px solid var(--a2); color:var(--a2); } .rel.low { border:1px solid var(--line); color:var(--mute); }
+  details.upx summary { color:var(--a2); } details.upx summary::before { border-color:var(--a2); }
+  .upl { font-family:var(--mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); font-weight:700; margin:10px 0 2px; }
+  footer { margin-top:10px; padding:20px 24px 40px; text-align:center; color:var(--mute); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; border-top:1px solid var(--rule); }
+
+  @media (max-width:640px) {
+    .wrap { padding:0 16px; }
+    .util .u-left .hide-s { display:none; }
+    .search input, .search input:focus { width:120px; }
+    .btn .lbl { display:none; }
+    .panel { right:0; bottom:0; width:100vw; max-width:100vw; height:100dvh; box-shadow:none; }
+    .fab { right:14px; bottom:14px; }
+  }
+</style>
+<link rel="stylesheet" href="/assets/quiz.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="util">
+      <div class="u-left"><b id="today"></b><span class="hide-s">·</span><span class="hide-s" id="edition">Worldwide edition</span></div>
+      <div class="tools">
+        <form class="search" id="searchForm"><input id="q" placeholder="Search any topic…" autocomplete="off" aria-label="Search news"><button type="button" id="qx" hidden title="Clear search">×</button></form>
+        <button class="btn iconbtn" id="theme" title="Switch light / dark mode" aria-label="Toggle theme">🌙</button>
+        <div class="menu"><button class="avatar" id="me" aria-label="Account" title="Account">?</button>
+          <div class="drop" id="drop" hidden>
+            <div class="who"><b id="meName">…</b><span id="meEmail"></span></div>
+            <button id="openHist">🗂️ My history</button>
+            <button id="openKw">🏷️ My keywords</button>
+            <button id="openPdf">📄 Revision PDF</button>
+            <button id="logout">↪ Sign out</button>
+          </div></div>
+        <button class="btn" id="refresh" title="Fetch fresh stories">↻<span class="lbl"> Refresh</span></button>
+      </div>
+    </div>
+    <div class="mast">
+      <div class="mast-kicker">Independent world news · Your morning briefing</div>
+      <a class="mast-title" href="/">Dispatch<i>.</i></a>
+    </div>
+  </div>
+</header>
+<nav class="navbar"><div class="wrap"><div class="cats" id="cats" aria-label="Categories"></div></div></nav>
+
+<main class="wrap">
+  <div class="deskbar" id="deskbar" hidden></div>
+  <section class="loc">
+    <div class="loc-head"><b id="locTitle">Edition — choose where in the world</b><button class="linkbtn" id="clear">Show worldwide</button></div>
+    <div class="grid3">
+      <div class="combo" id="cCountry"><label>Country</label><div class="box"><input placeholder="Worldwide — search a country…" autocomplete="off"><span class="caret">▼</span></div><ul hidden></ul></div>
+      <div class="combo" id="cState"><label>State / Region</label><div class="box"><input placeholder="Choose a country first" autocomplete="off" disabled><span class="caret">▼</span></div><ul hidden></ul></div>
+      <div class="combo" id="cCity"><label>City / Place</label><div class="box"><input placeholder="Choose a state first" autocomplete="off" disabled><span class="caret">▼</span></div><ul hidden></ul></div>
+    </div>
+  </section>
+
+  <div class="head"><h1 id="title">Top stories<small id="sub"></small></h1></div>
+  <div class="gsbar" id="gsbar"></div>
+  <div id="notes"></div>
+  <div class="cards" id="cards"></div>
+</main>
+<div class="overlay" id="hist" hidden>
+  <div class="modal" role="dialog" aria-label="My history">
+    <div class="mh"><b>🗂️ My history</b><button class="x" id="histClose" aria-label="Close">✕</button></div>
+    <div class="mtabs" id="hTabs"><button data-t="activity" class="on">Activity</button><button data-t="articles">Articles</button><button data-t="chats">Agent chats</button></div>
+    <div class="mbody" id="hBody"></div>
+    <div class="mfoot">Everything here is saved to your account in MongoDB.</div>
+  </div>
+</div>
+<button class="fab" id="fab">✨ Ask Dispatch</button>
+<section class="panel" id="panel" aria-label="Dispatch Agent">
+  <div class="ph"><div><b>✨ Dispatch Agent</b><small>Ask anything · find articles · change the page</small></div>
+    <div><button id="agentHist" title="Past chats">🕘</button><button id="agentClear" title="New chat">＋</button><button id="agentClose" title="Close">✕</button></div></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="sugg" id="sugg"></div>
+  <form class="pf" id="agentForm"><textarea id="agentIn" rows="1" placeholder="Ask me to find, explain, compare…" maxlength="2000"></textarea><button id="agentSend">Send</button></form>
+</section>
+<footer>Headlines from Google News · Summaries &amp; vocabulary are AI-generated from headlines — open the article for the full story.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#";
+const api = async (path, params = {}) => {
+  const r = await fetch(path + "?" + new URLSearchParams(params));
+  if (r.status === 401) { location.href = "/login"; throw new Error("Please sign in."); }   // session ended
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(typeof d.detail === "string" ? d.detail : r.statusText); }
+  return r.json();
+};
+// Selection comes from the address (?cat=health&country=India&state=Tripura&city=Agartala) or the last visit.
+const saved = { ...JSON.parse(localStorage.getItem("dispatch") || "{}"), ...Object.fromEntries(new URLSearchParams(location.search)) };
+const S = { cat: saved.cat || "top", q: saved.q || "", day: saved.day || "", desk: saved.desk || "all", gs: saved.gs || "All", country: "", state: "", city: "" };
+const persist = () => localStorage.setItem("dispatch", JSON.stringify({ cat: S.cat, country: S.country, state: S.state, city: S.city, desk: S.desk, gs: S.gs }));
+
+/* ---------- light / dark theme ---------- */
+const root = document.documentElement;
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+function paintTheme() {
+  $("#theme").textContent = isDark() ? "☀️" : "🌙";
+  $("#theme").title = isDark() ? "Switch to light mode" : "Switch to dark mode";
+  document.querySelector('meta[name="theme-color"]').content = isDark() ? "#121210" : "#faf9f6";
+}
+const urlTheme = new URLSearchParams(location.search).get("theme");   // e.g. ?theme=light
+if (urlTheme === "light" || urlTheme === "dark") localStorage.setItem("theme", urlTheme);
+if (localStorage.getItem("theme")) root.dataset.theme = localStorage.getItem("theme");
+$("#theme").onclick = () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  localStorage.setItem("theme", root.dataset.theme);
+  paintTheme();
+};
+systemDark.addEventListener("change", paintTheme);
+paintTheme();
+$("#today").textContent = new Date().toLocaleDateString([], { weekday:"long", day:"numeric", month:"long" });
+
+/* ---------- searchable dropdown ---------- */
+function combo(root, onPick) {
+  const input = root.querySelector("input"), list = root.querySelector("ul");
+  let options = [], value = "", active = -1, shown = [];
+  const close = () => { list.hidden = true; active = -1; input.value = value; };
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    shown = (q && input.value !== value ? options.filter(o => o.toLowerCase().includes(q)) : options).slice(0, 200);
+    list.innerHTML = shown.length
+      ? shown.map((o, i) => `<li data-i="${i}" class="${o === value ? "sel" : ""}${i === active ? " act" : ""}">${esc(o)}</li>`).join("")
+      : `<li class="empty">No matches</li>`;
+    list.hidden = false;
+    const a = list.querySelector(".act, .sel"); if (a) a.scrollIntoView({ block:"nearest" });
+  };
+  const pick = v => { value = v; input.value = v; list.hidden = true; onPick(v); };
+  input.addEventListener("focus", () => { input.select(); render(); });
+  input.addEventListener("input", () => { active = 0; render(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { active = Math.min(active + 1, shown.length - 1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { active = Math.max(active - 1, 0); render(); e.preventDefault(); }
+    else if (e.key === "Enter" && shown[active]) { pick(shown[active]); input.blur(); e.preventDefault(); }
+    else if (e.key === "Escape") { close(); input.blur(); }
+  });
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  list.addEventListener("mousedown", e => {
+    const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(shown[+li.dataset.i]); input.blur(); }
+  });
+  return {
+    set(opts, placeholder, enabled = true) { options = opts; value = ""; input.value = ""; input.placeholder = placeholder; input.disabled = !enabled; },
+    value: () => value,
+    show(v) { value = v; input.value = v; },
+    busy(msg) { value = ""; input.value = ""; input.placeholder = msg; input.disabled = true; },
+  };
+}
+const cCountry = combo($("#cCountry"), v => pickCountry(v));
+const cState = combo($("#cState"), v => pickState(v));
+const cCity = combo($("#cCity"), v => { S.city = v; changed(); });
+
+async function loadStates(country) {
+  cState.busy("Loading states…"); cCity.busy("…");
+  try {
+    const st = await api("/api/states", { country });
+    if (st.length) {
+      cState.set(st, "Search a state / region…");
+      cCity.set([], "Choose a state first", false);
+    } else {                       // country without states: go straight to cities
+      cState.set([], "No states listed", false);
+      await loadCities(country, "");
+    }
+  } catch (e) { cState.set([], "Couldn't load — retry", false); cCity.set([], "—", false); }
+}
+async function loadCities(country, state) {
+  cCity.busy("Loading cities…");
+  try {
+    const c = await api("/api/cities", { country, state });
+    cCity.set(c, c.length ? "Search a city / place…" : "No cities listed", c.length > 0);
+  } catch (e) { cCity.set([], "Couldn't load — retry", false); }
+}
+async function pickCountry(v) {
+  S.country = v; S.state = ""; S.city = "";
+  if (!v) { cState.set([], "Choose a country first", false); cCity.set([], "Choose a state first", false); }
+  else await loadStates(v);
+  changed();
+}
+async function pickState(v) {
+  S.state = v; S.city = "";
+  if (v) await loadCities(S.country, v); else cCity.set([], "Choose a state first", false);
+  changed();
+}
+$("#clear").onclick = () => { cCountry.show(""); pickCountry(""); };
+
+/* ---------- categories ---------- */
+async function loadCats() {
+  const cats = await api("/api/categories");
+  $("#cats").innerHTML = cats.map(c => `<button class="chip" data-id="${esc(c.id)}" data-label="${esc(c.label)}">${esc(c.label)}</button>`).join("");
+  $("#cats").onclick = e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    S.cat = b.dataset.id; setQuery(""); markCat(); changed();
+  };
+  markCat();
+}
+const catLabel = () => $(`.chip[data-id="${S.cat}"]`)?.dataset.label || "Top stories";
+const dayText = d => new Date(d + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
+let DESKS = [];
+const deskLabel = () => DESKS.find(d => d.id === S.desk)?.label || "All desks";
+const titleText = () => S.q ? `Results for “${S.q}”${S.day ? " · " + dayText(S.day) : ""} ` : S.cat === "upsc" ? `UPSC Desk · ${deskLabel()} ` : `${catLabel()} `;
+function markCat() {
+  document.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", !S.q && b.dataset.id === S.cat));
+  $(`.chip.on`)?.scrollIntoView({ inline:"center", block:"nearest" });
+  syncMode();
+}
+// the UPSC desk uses India-wide sources: show its desk selector and dim the location filters
+function syncMode() {
+  const up = S.cat === "upsc" && !S.q;
+  $("#deskbar").hidden = !up;
+  document.querySelector(".loc").classList.toggle("off", up);
+  $("#locTitle").textContent = up ? "UPSC Desk covers India-wide sources — location filters don't apply here" : "Edition — choose where in the world";
+}
+function paintDesks() {
+  $("#deskbar").innerHTML = `<span class="gl">Desk</span>` + DESKS.map(d => `<button class="dk${S.desk === d.id ? " on" : ""}" data-d="${esc(d.id)}">${esc(d.label)}</button>`).join("");
+}
+$("#deskbar").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { S.desk = b.dataset.d; paintDesks(); changed(); } };
+
+// syllabus filter (GS1-GS4 / Essay), driven by the tags the AI attaches to each story
+const GS_OPTS = ["All", "GS1", "GS2", "GS3", "GS4", "Essay"];
+const hasTag = (it, g) => (it.ai?.tags || []).some(t => t.startsWith(g));
+function paintGS(d) {
+  const ready = d.items.some(it => it.ai);
+  $("#gsbar").innerHTML = `<span class="gl">Syllabus</span>` + GS_OPTS.map(g => `<button class="gs${S.gs === g ? " on" : ""}" data-g="${g}">${g}${ready ? ` <i>${g === "All" ? d.items.length : d.items.filter(it => hasTag(it, g)).length}</i>` : ""}</button>`).join("");
+}
+$("#gsbar").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { S.gs = b.dataset.g; persist(); if (lastData) render(lastData); } };
+function gsView(d) {            // while summaries are still being written there are no tags yet, so show everything
+  if (S.gs === "All" || d.status === "enriching") return d;
+  return { ...d, items: d.items.filter(it => hasTag(it, S.gs)) };
+}
+
+/* ---------- search box ---------- */
+function setQuery(q, day = "") { S.q = q; S.day = q ? day : ""; $("#q").value = q; $("#qx").hidden = !q; markCat(); }
+$("#searchForm").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (q) { setQuery(q); changed(); } };
+$("#qx").onclick = () => { setQuery(""); changed(); };
+$("#q").addEventListener("input", () => { $("#qx").hidden = !$("#q").value; });
+
+/* set category + place programmatically (used by the agent) */
+async function applySelection({ cat, q = "", day = "", country = "", state = "", city = "" }) {
+  if (cat) S.cat = cat;
+  setQuery(q, day);
+  S.country = country; S.state = state; S.city = city;
+  cCountry.show(country);
+  if (country) {
+    await loadStates(country);
+    if (state) { cState.show(state); await loadCities(country, state); }
+    if (city) cCity.show(city);
+  } else { cState.set([], "Choose a country first", false); cCity.set([], "Choose a state first", false); }
+  changed();
+}
+
+/* ---------- news ---------- */
+let token = 0, timer;
+const where = () => [S.city, S.state, S.country].filter(Boolean).join(", ") || "Worldwide";
+const changed = () => { persist(); loadNews(); };
+$("#refresh").onclick = () => loadNews(true);
+
+function ago(iso) {
+  if (!iso) return "";
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  return m < 1 ? "just now" : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+}
+const LEVEL = { city: "City", state: "State", country: "Country", world: "World" };
+
+function skeleton() {
+  const lines = `<div class="shim"></div><div class="shim w80"></div><div class="shim"></div><div class="shim w60"></div>`;
+  $("#cards").innerHTML = `
+    <div class="front">
+      <div class="lead-col">
+        <article class="lead skel"><div class="shim w60"></div><div class="shim hero"></div><div class="shim hero w80"></div>${lines}</article>
+        <div class="subs"><article class="sub skel">${lines}</article><article class="sub skel">${lines}</article></div>
+      </div>
+      <aside class="rail"><div class="rail-h">Newswire</div>${Array.from({ length: 6 }, () => `<div class="w"><div class="shim w60"></div><div class="shim"></div></div>`).join("")}</aside>
+    </div>
+    <div class="desks">${Array.from({ length: 4 }, () => `<article class="desk skel">${lines}</article>`).join("")}</div>`;
+}
+
+const aLink = it => `href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener" data-aid="${esc(it.aid)}" data-title="${esc(it.title)}"`;
+
+function kick(it, d) {
+  const fresh = it.published && Date.now() - new Date(it.published) < 3 * 3600e3 ? `<span class="tag">Just in</span>` : "";
+  const wide = it.level !== d.requested_level && d.requested_level !== "world" && LEVEL[it.level] ? `<span class="tag soft">${LEVEL[it.level]}-wide</span>` : "";
+  const full = it.level === "upsc" ? (it.full_text === true ? `<span class="tag ok">Full article</span>` : it.full_text === false ? `<span class="tag soft">Excerpt only</span>` : "") : "";
+  const where = it.level === "upsc" ? it.section : (d.q ? "Search" : catLabel());
+  return `<div class="kick">${fresh}${wide}${full}<span>${esc(where)}</span><span class="sep">/</span><span>${esc(it.source)}</span></div>`;
+}
+
+// one story, shown as the lead, a secondary story, or an "Across the desks" column
+function story(it, d, kind, i) {
+  const ai = it.ai, pending = !ai && d.status === "enriching";
+  const sum = ai ? `<p class="sum">${esc(ai.summary)}</p>`
+    : pending ? `<div class="shim"></div><div class="shim w80"></div><div class="shim w60"></div><div class="thinking"><span class="dot"></span>Writing summary &amp; vocabulary…</div>`
+    : it.blurb ? `<p class="sum">${esc(it.blurb)}</p>`
+    : (it.related?.length ? `<ul class="pts">${it.related.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "");
+  const pts = kind === "lead" && ai?.key_points?.length ? `<ul class="pts">${ai.key_points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
+  const words = ai?.vocabulary?.length ? `<details><summary>New words (${ai.vocabulary.length})</summary>
+      ${ai.vocabulary.map(w => `<div class="word"><b>${esc(w.word)}</b><span class="pos">${esc(w.part_of_speech)}</span>
+        <div class="mean">${esc(w.meaning)}</div><ul>${w.usage_examples.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>`).join("")}
+    </details>` : "";
+  const tags = (ai?.tags?.length || ai?.upsc?.relevance) ? `<div class="tagrow">${ai.upsc?.relevance ? `<span class="rel ${esc(ai.upsc.relevance)}">${esc(ai.upsc.relevance)} relevance</span>` : ""}${(ai.tags || []).map(t => `<span class="tg">${esc(t)}</span>`).join("")}</div>` : "";
+  const u = ai?.upsc;
+  const notes = u ? `<details class="upx"${kind === "lead" ? " open" : ""}><summary>UPSC notes</summary>
+      ${u.topics?.length ? `<div class="tagrow">${u.topics.map(t => `<span class="tg soft">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${u.prelims_facts?.length ? `<div class="upl">Prelims facts</div><ul class="pts">${u.prelims_facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      ${u.mains_angle ? `<div class="upl">Mains angle</div><p class="sum">${esc(u.mains_angle)}</p>` : ""}
+    </details>` : "";
+  return `<article class="${kind}" style="animation-delay:${Math.min(i, 8) * 50}ms">${kick(it, d)}
+    <h2><a ${aLink(it)}>${esc(it.title)}</a></h2>${sum}${tags}${window.kwRow ? kwRow(it) : ""}${window.studyRow ? studyRow(it) : ""}${pts}${notes}${words}
+    <div class="by"><span>${ago(it.published)}</span><a class="read" ${aLink(it)}>Read full report →</a></div></article>`;
+}
+
+function newswire(items) {
+  const rows = [...items].sort((a, b) => new Date(b.published || 0) - new Date(a.published || 0)).slice(0, 8);
+  return `<section class="wire"><div class="rail-h">Newswire <span>● Live</span></div>${rows.map(it =>
+    `<a class="w" ${aLink(it)}><div class="wm"><span>${esc(it.source)}</span><span>${ago(it.published)}</span></div><div class="wt">${esc(it.title)}</div></a>`).join("")}</section>`;
+}
+
+function wordDesk(items, d) {
+  const picks = items.filter(it => it.ai?.vocabulary?.length).slice(0, 4).map(it => it.ai.vocabulary[0]);
+  const inner = picks.length
+    ? picks.map(w => `<div class="wd"><b>${esc(w.word)}</b><i>${esc(w.part_of_speech)}</i><div>${esc(w.meaning)}</div>${w.usage_examples?.[0] ? `<em>“${esc(w.usage_examples[0])}”</em>` : ""}</div>`).join("")
+    : d.status === "enriching" ? `<div class="shim"></div><div class="shim w80"></div><div class="thinking"><span class="dot"></span>Preparing vocabulary…</div>`
+    : `<div class="wd"><div>No vocabulary available for this page.</div></div>`;
+  return `<section class="wordesk"><div class="rail-h">Word desk</div>${inner}</section>`;
+}
+
+const sourcesCard = () => `<section class="wordesk"><div class="rail-h">UPSC sources</div>
+  <div class="wd"><b>The Hindu</b><div>Editorial, National, International, Economy, Science, Environment</div></div>
+  <div class="wd"><b>The Indian Express</b><div>Editorials, Explained, India, World, Economy</div></div>
+  <div class="wd"><b>PIB</b><div>Official press releases (published in Hindi; summarised here in English)</div></div>
+  <div class="wd"><b>Monthly magazines</b><div><a href="https://kurukshetra.gov.in" target="_blank" rel="noopener">Kurukshetra</a> · <a href="https://yojana.gov.in" target="_blank" rel="noopener">Yojana</a> — official sites (no feed, so not summarised here)</div></div></section>`;
+
+// front page: lead + two secondary stories, a newswire / word-desk rail, then the remaining stories in columns
+function layout(d) {
+  const [lead, ...rest] = d.items, subs = rest.slice(0, 4), desks = rest.slice(4);
+  return `<div class="front">
+      <div class="lead-col">${story(lead, d, "lead", 0)}${subs.length ? `<div class="subs">${subs.map((it, i) => story(it, d, "sub", i + 1)).join("")}</div>` : ""}</div>
+      <aside class="rail">${newswire(d.items)}${wordDesk(d.items, d)}${window.myKeywordsCard ? myKeywordsCard() : ""}${d.category === "upsc" ? sourcesCard() : ""}</aside>
+    </div>` + (desks.length ? `<div class="desks-h"><h2>Across the desks</h2><span>${desks.length} more ${desks.length === 1 ? "story" : "stories"}</span></div>
+    <div class="desks">${desks.map((it, i) => story(it, d, "desk", i + 5)).join("")}</div>` : "");
+}
+
+let lastData = null;
+const newsParams = () => ({ category: S.cat, country: S.country, state: S.state, city: S.city, ...(S.q ? { q: S.q } : {}), ...(S.q && S.day ? { day: S.day } : {}), ...(S.cat === "upsc" && !S.q ? { desk: S.desk } : {}) });
+
+function render(d) {
+  lastData = d;
+  $("#title").firstChild.textContent = titleText();
+  $("#sub").textContent = `${d.place || "Worldwide"} · updated ${ago(d.updated)}`;
+  const notes = [];
+  const local = d.counts[d.requested_level] || 0;
+  if (d.items.length && ["city", "state"].includes(d.requested_level) && local < d.items.length)
+    notes.push(`<div class="banner warn">${local ? `Only ${local} recent ${catLabel().toLowerCase()} stor${local === 1 ? "y" : "ies"} found for ${esc(where().split(",")[0])}` : `No recent ${esc(catLabel().toLowerCase())} stories found for ${esc(where().split(",")[0])}`} — the rest come from a wider area (marked on each card).</div>`);
+  if (d.ai_error) notes.push(`<div class="banner bad">Summaries unavailable: ${esc(d.ai_error)} <button class="linkbtn" onclick="loadNews(true)">Try again</button></div>`);
+  $("#notes").innerHTML = notes.join("");
+  const view = gsView(d);
+  paintGS(d);
+  $("#cards").innerHTML = view.items.length
+    ? layout(view)
+    : d.items.length ? `<div class="empty"><big>🏷️</big>No stories on this page are tagged ${esc(S.gs)}.<br>Try “All”, another tag or another desk.</div>`
+    : `<div class="empty"><big>🗞️</big>No stories found for this combination.<br>Try another category or a wider location.</div>`;
+  $("#edition").textContent = (d.q ? "Search · " : "") + (d.place ? d.place + " edition" : "Worldwide edition");
+  $("#refresh").disabled = d.status === "enriching";
+}
+
+async function loadNews(refresh = false) {
+  clearTimeout(timer);
+  const my = ++token;
+  $("#notes").innerHTML = "";
+  skeleton();
+  $("#title").firstChild.textContent = titleText();
+  $("#sub").textContent = `${where()} · loading…`;
+  try {
+    const d = await api("/api/news", { ...newsParams(), ...(refresh ? { refresh: 1 } : {}) });
+    if (my !== token) return;
+    render(d);
+    if (d.status === "enriching") timer = setTimeout(() => poll(my), 3500);
+  } catch (e) {
+    if (my !== token) return;
+    $("#cards").innerHTML = "";
+    $("#notes").innerHTML = `<div class="banner bad">Couldn't load news: ${esc(e.message)}</div>`;
+    $("#refresh").disabled = false;
+  }
+}
+async function poll(my) {
+  if (my !== token) return;
+  try {
+    const d = await api("/api/news", { ...newsParams(), poll: 1 });
+    if (my !== token) return;
+    render(d);
+    if (d.status === "enriching") timer = setTimeout(() => poll(my), 3500);
+  } catch (e) { timer = setTimeout(() => poll(my), 6000); }
+}
+
+/* ---------- account menu ---------- */
+(async () => {
+  try {
+    const { user } = await api("/api/auth/me");
+    $("#meName").textContent = user.name; $("#meEmail").textContent = user.email;
+    $("#me").textContent = (user.name || user.email)[0].toUpperCase();
+  } catch (e) { /* redirected to /login if the session ended */ }
+})();
+$("#me").onclick = e => { e.stopPropagation(); $("#drop").hidden = !$("#drop").hidden; };
+document.addEventListener("click", e => { if (!e.target.closest(".menu")) $("#drop").hidden = true; });
+$("#logout").onclick = async () => { await fetch("/api/auth/logout", { method: "POST" }); sessionStorage.clear(); location.href = "/login"; };
+$("#openHist").onclick = () => { $("#drop").hidden = true; openHistory("activity"); };
+
+// remember which articles the user opens
+const trackOpen = e => {
+  const a = e.target.closest("a[data-aid]"); if (!a) return;
+  fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+    body: JSON.stringify({ type: "open_article", aid: a.dataset.aid, title: a.dataset.title || "" }) }).catch(() => {});
+};
+$("#cards").addEventListener("click", trackOpen);
+$("#cards").addEventListener("auxclick", trackOpen);
+
+/* ---------- history (stored in MongoDB) ---------- */
+let hTab = "activity";
+const placeOf = d => [d.city, d.state, d.country].filter(Boolean).join(", ");
+const catName = id => $(`.chip[data-id="${id}"]`)?.dataset.label || id || "";
+function describe(a) {
+  const d = a.data || {};
+  switch (a.type) {
+    case "signup": return ["🎉", "Created your account", ""];
+    case "login": return ["🔓", "Signed in", ""];
+    case "logout": return ["🔒", "Signed out", ""];
+    case "login_failed": return ["⚠️", "Failed sign-in attempt on your account", ""];
+    case "view_news": return ["📰", `Viewed ${catName(d.category)}`, `${placeOf(d) || "Worldwide"} · ${d.count} stories`];
+    case "refresh": return ["↻", `Refreshed ${d.q ? "search" : catName(d.category)}`, placeOf(d) || "Worldwide"];
+    case "search": return ["🔎", `Searched “${d.q}”${d.day ? " on " + d.day : ""}`, placeOf(d) || "Worldwide"];
+    case "open_article": return ["📖", `Opened: ${d.title || "an article"}`, ""];
+    case "agent_message": return ["✨", "Asked the agent", (d.tools || []).length ? "Used: " + d.tools.join(", ") : ""];
+    default: return ["•", a.type, ""];
+  }
+}
+const when = iso => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+async function paintHistory() {
+  const box = $("#hBody"); box.innerHTML = `<div class="none">Loading…</div>`;
+  document.querySelectorAll("#hTabs button").forEach(b => b.classList.toggle("on", b.dataset.t === hTab));
+  try {
+    if (hTab === "activity") {
+      const rows = await api("/api/history/activity");
+      box.innerHTML = rows.length ? rows.map(a => { const [ic, t, s] = describe(a);
+        return `<div class="row"><div class="ic">${ic}</div><div class="tx"><b>${esc(t)}</b><small>${esc(s)}${s ? " · " : ""}${esc(when(a.at))}</small></div></div>`; }).join("")
+        : `<div class="none">No activity yet.</div>`;
+    } else if (hTab === "articles") {
+      const rows = await api("/api/history/articles");
+      box.innerHTML = rows.length ? rows.map(a => `<div class="row"><div class="ic">${a.opened ? "📖" : "👁️"}</div><div class="tx">
+        <a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener" data-aid="${esc(a.aid)}" data-title="${esc(a.title)}">${esc(a.title)}</a>
+        <small>${esc(a.source)} · seen ${a.views}× · ${a.opened ? "opened · " : ""}${esc(when(a.last_seen))}</small></div></div>`).join("")
+        : `<div class="none">No articles yet.</div>`;
+    } else {
+      const rows = await api("/api/chats");
+      box.innerHTML = rows.length ? rows.map(c => `<div class="row click" data-id="${esc(c.id)}"><div class="ic">💬</div><div class="tx"><b>${esc(c.title)}</b>
+        <small>${esc(when(c.updated_at))}</small></div><button class="del" data-del="${esc(c.id)}" title="Delete chat">🗑</button></div>`).join("")
+        : `<div class="none">No chats yet. Open “Ask Dispatch” and say hi.</div>`;
+    }
+  } catch (e) { box.innerHTML = `<div class="none">Couldn't load: ${esc(e.message)}</div>`; }
+}
+function openHistory(tab) { hTab = tab; $("#hist").hidden = false; paintHistory(); }
+const closeHistory = () => { $("#hist").hidden = true; };
+$("#histClose").onclick = closeHistory;
+$("#hist").addEventListener("mousedown", e => { if (e.target.id === "hist") closeHistory(); });
+$("#hTabs").onclick = e => { const b = e.target.closest("button"); if (b) { hTab = b.dataset.t; paintHistory(); } };
+$("#hBody").addEventListener("click", async e => {
+  const t = e.target.closest("[data-aid]"); if (t) return trackOpen(e);
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    if (!confirm("Delete this chat permanently?")) return;
+    await fetch("/api/chats/" + del.dataset.del, { method: "DELETE" });
+    if (convId === del.dataset.del) newChat();
+    return paintHistory();
+  }
+  const row = e.target.closest(".row.click");
+  if (row) { closeHistory(); openPanel(true); await loadConversation(row.dataset.id); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#hist").hidden) closeHistory(); });
+
+/* ---------- Dispatch Agent (chat) ---------- */
+const SUGGEST = ["Summarize this page for me", "Find articles related to the first story", "Show me sports news in Texas", "Explain the new words on this page"];
+let chat = [];                                         // messages of the open conversation (stored in MongoDB)
+let convId = sessionStorage.getItem("convId") || null;  // which saved conversation we're in
+let busy = false, slow = false, slowTimer = null;
+
+async function loadConversation(id) {
+  try {
+    const d = await api("/api/chats/" + id);
+    convId = d.id; sessionStorage.setItem("convId", convId);
+    chat = d.messages.map(m => ({ role: m.role, text: m.text, note: m.note }));
+  } catch (e) { convId = null; sessionStorage.removeItem("convId"); chat = []; }
+  paintChat();
+}
+function newChat() { chat = []; convId = null; sessionStorage.removeItem("convId"); paintChat(); }
+
+// tiny safe markdown: escape first, then links / bold / bullets
+function md(s) {
+  let h = esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+                .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const out = []; let list = false;
+  for (const line of h.split("\n")) {
+    const m = line.match(/^\s*(?:[*-]|\d+\.)\s+(.*)/);
+    if (m) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${m[1]}</li>`); }
+    else { if (list) { out.push("</ul>"); list = false; } if (line.trim()) out.push(`<p>${line}</p>`); }
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+function paintChat() {
+  const box = $("#msgs");
+  box.innerHTML = chat.length ? chat.map(m => m.role === "user"
+      ? `<div class="m u">${esc(m.text)}</div>`
+      : `<div class="m a">${md(m.text)}${m.note ? `<div class="act">${esc(m.note)}</div>` : ""}${m.retryText ? `<div class="act"><button type="button" class="linkbtn" data-retry="1">↻ Try again</button></div>` : ""}</div>`).join("")
+    : `<div class="m a"><p>Hi! I'm your news agent. I can find articles on any topic, pull up stories related to what's on your page, read an article link you paste, explain words, and switch the page to any category or place. What would you like?</p></div>`;
+  if (busy) box.insertAdjacentHTML("beforeend", `<div class="m a"><div class="typing"><span></span><span></span><span></span></div>${slow ? `<div class="act">Still working — the AI service is busy, retrying…</div>` : ""}</div>`);
+  $("#sugg").innerHTML = chat.length ? "" : SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+function agentContext() {
+  const d = lastData;
+  return {
+    category_label: catLabel(), q: S.q, place: where(),
+    items: (d?.items || []).map(it => ({ title: it.title, source: it.source, url: it.url, summary: it.ai?.summary || "" })),
+  };
+}
+async function send(text, retry = false) {
+  text = text.trim(); if (!text || busy) return;
+  if (!retry) chat.push({ role: "user", text });
+  busy = true; slow = false; paintChat(); $("#agentSend").disabled = true;
+  clearTimeout(slowTimer); slowTimer = setTimeout(() => { if (busy) { slow = true; paintChat(); } }, 15000);
+  try {
+    const r = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversation_id: convId, text, retry, context: agentContext() }) });
+    if (r.status === 401) { location.href = "/login"; return; }
+    const d = await r.json();
+    if (!r.ok) {
+      if (r.status === 404) { convId = null; sessionStorage.removeItem("convId"); }
+      else if (d.conversation_id) { convId = d.conversation_id; sessionStorage.setItem("convId", convId); }   // keep this chat for the retry
+      throw new Error(typeof d.detail === "string" ? d.detail : r.statusText);
+    }
+    convId = d.conversation_id; sessionStorage.setItem("convId", convId);
+    const a = d.action;
+    chat.push({ role: "model", text: d.reply, note: a ? (a.type === "search" ? `↗ Showing results for “${a.q}” on the page` : a.type === "quiz" ? "↗ Quiz is being prepared — opening the Quiz desk" : "↗ Page updated") : "" });
+    busy = false; paintChat();
+    if (a?.type === "search") applySelection({ q: a.q, day: a.day || "", country: a.country || "" });
+    else if (a?.type === "view") applySelection({ cat: a.category, country: a.country, state: a.state, city: a.city });
+    else if (a?.type === "quiz") window.openQuiz?.(a.id);
+  } catch (e) {
+    chat.push({ role: "model", text: `Sorry, something went wrong: ${e.message}`, retryText: text });
+  }
+  clearTimeout(slowTimer); slow = false; busy = false; $("#agentSend").disabled = false; paintChat();
+}
+const openPanel = open => { $("#panel").classList.toggle("open", open); $("#fab").style.display = open ? "none" : ""; if (open) { if (convId && !chat.length) loadConversation(convId); else paintChat(); $("#agentIn").focus(); } };
+$("#fab").onclick = () => openPanel(true);
+$("#agentClose").onclick = () => openPanel(false);
+$("#agentClear").onclick = newChat;
+$("#agentHist").onclick = () => openHistory("chats");
+$("#agentForm").onsubmit = e => { e.preventDefault(); const t = $("#agentIn").value; $("#agentIn").value = ""; $("#agentIn").style.height = ""; send(t); };
+$("#agentIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#agentForm").requestSubmit(); } });
+$("#agentIn").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 110) + "px"; });
+$("#msgs").addEventListener("click", e => {
+  if (!e.target.closest("[data-retry]")) return;
+  const last = chat[chat.length - 1];
+  if (last?.retryText && !busy) { const t = last.retryText; chat.pop(); send(t, true); }   // drop the error bubble, re-ask
+});
+$("#sugg").onclick = e => { const b = e.target.closest("button"); if (b) send(b.textContent); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#panel").classList.contains("open") && document.activeElement.tagName !== "INPUT") openPanel(false); });
+
+/* ---------- start ---------- */
+(async function init() {
+  await loadCats();
+  try { DESKS = await api("/api/desks"); paintDesks(); } catch (e) { /* the UPSC desk bar just stays empty */ }
+  syncMode();
+  try {
+    const countries = await api("/api/countries");
+    cCountry.set(countries, "Worldwide — search a country…");
+    if (saved.country && countries.includes(saved.country)) {      // restore last selection
+      cCountry.show(saved.country); S.country = saved.country; await loadStates(saved.country);
+      if (saved.state) { cState.show(saved.state); S.state = saved.state; await loadCities(saved.country, saved.state); }
+      if (saved.city) { cCity.show(saved.city); S.city = saved.city; }
+    }
+  } catch (e) { cCountry.set([], "Couldn't load countries — reload", false); }
+  setQuery(S.q, S.day);
+  loadNews();
+  if (new URLSearchParams(location.search).get("agent")) openPanel(true);
+})();
+</script>
+<script src="/assets/toast.js?v=3"></script>
+<script src="/assets/quiz.js?v=4"></script>
+<script src="/assets/keywords.js?v=2"></script>
+<script src="/assets/study.js?v=1"></script>
+</body>
+</html>
